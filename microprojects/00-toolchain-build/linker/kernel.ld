@@ -1,3 +1,7 @@
+/*Heres what this linker script is doing according to my understanding 
+    Give me a signal named startup_32 , put it at address 0 and make it the ELF entry point 
+*/
+
 OUTPUT_FORMAT(elf32-i386)
 OUTPUT_ARCH(i386)
 ENTRY(startup_32)
@@ -8,7 +12,7 @@ SECTIONS
     __kernel_start = .;
 
     .text : {
-        KEEP(*(.text.startup_32))
+        KEEP(*(.text.startup_32)) /*this preserves the entry section*/
         *(.text .text.*)
     }
     .rodata ALIGN(16) : { *(.rodata .rodata.*) }

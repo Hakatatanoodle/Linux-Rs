@@ -1,5 +1,5 @@
 [build]
-target = "targets/i386-kernel.json"
+target = "../../targets/i386-kernel.json"
 
 [unstable]
 json-target-spec = true
