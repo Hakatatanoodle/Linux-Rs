@@ -1,0 +1,1 @@
+/mnt/B0E2E146E2E11180/LinuxData/Projects/Linux_Rs_Implementation/microprojects/00-toolchain-build/target/i386-kernel/debug/linux-rs: /mnt/B0E2E146E2E11180/LinuxData/Projects/Linux_Rs_Implementation/microprojects/00-toolchain-build/src/main.rs

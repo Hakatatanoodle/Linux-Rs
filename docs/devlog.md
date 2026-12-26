@@ -40,7 +40,7 @@ A rust function has :
 just normal stuff right , now comes the fun part : 
 no_std  : 
     syntax : #![no_std]
-    This is a crate level attribute(applies to the whole file/crate) that tells the compiler to skip linking the std library , since we are working to build the OS and the std library expects the OS to handle some shit like memory management , syscalls , heap allocations and bunch of other things that i dont know the name of. 
+    This is a crate level attribute(applies to the whole file/crate) that tells the compiler to skip linking the std library , since we are working to build the OS .
 
 no_main : 
     syntax : #![no_main]
@@ -57,3 +57,36 @@ extern "C":
     This tells the compiler to use Standard C ABI instead of Rust's internal ABI . Now if you are wondering what ABI is - go find yourself , why are you making me do all the work  ? 
 
 
+dec 26 , saturday 
+
+Apparently the notes i made about no_std , no_main , no_mangle doesnt exactlly give you the exact definitions , and you should check yourself before you trust a developer who doesnt know what he is doing . Still I am going to try write as accurate as possible and improve anything later if i found i have written something stupid . 
+
+Now todays first learning , responsiblities : 
+Component	Responsibility
+Rust compiler	Produces machine code and symbols
+Linker	Arranges sections and sets ELF entry address
+Loader	Loads the executable and transfers control to its entry address
+
+section in Rust :
+    when Rust compiles your funciton is produces machine code and puts that code into an object file section . Section is like labeled containers , here are some sections : 
+        .text -> contains executable instructions 
+        .rodata -> contains read only data 
+        .data -> contains initialised writable data 
+        .bss -> contains uninitialized static data.
+
+        Our linker script specifically looks for .text.startup_32 and keeps it at the beginning of the ELF.
+
+After finally writing the source file (main.rs) , ran cargo build and it worked .  Then verified if the ELF entry point was correctly setup and everything worked . 
+
+
+MP00 verification
+Requirement	Actual result	Status
+ELF format	ELF32	Pass
+Architecture	Intel 80386	Pass
+Endianness	Little endian	Pass
+Executable type	EXEC	Pass
+Entry address	0x00000000	Pass
+startup_32 symbol	Global function, address 0x0	Pass
+Function size	4 bytes	Pass
+
+After all teh verification (some of them are not recorded here ) i did some cargo clean && cargo build --locked from the MP00 directory. This checks that a clean rebuild works with the lockfile.
