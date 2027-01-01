@@ -157,3 +157,57 @@ so , now comes the important question , why learn all this ? Because i am unempl
 
 Heres the basic boot process at high level : 
 Bios initalizes hardware and perform checks -> Bios selects a boot device and loads its bootsector ->after boot sector (512 bytes) is in RAM at 0x7C00 bios transfers control to our bootloader  
+
+dec 31 Thursday 
+
+CS:IP - its basically a mechanism that tells the CPU where to fetch its instructions. A segment:offset pair that identifies the memory location of the next instruction the CPU will execute.
+- CS (Code Segment): Provides the starting reference for the code segment.
+- IP (Instruction Pointer): Provides the offset of the next instruction within that segment.
+
+DS (Data Segment)
+Data segment is another segment register for data addressing.In real mode, DS provides the segment portion of many ordinary memory accesses.So why are we sepearing CS and DS instead of just using one segment register for both ? Imagine our bootloader's instructions occupy one region of memory, while its variables occupy another.
+
+Separating code and data gives the CPU distinct addressing references for these two jobs.
+
+**jan 1 Friday 2027**
+
+SS:SP(The stack)
+
+We know that the Stack following LIFO and ESP holds an address(Points to the top of the stack to be precise). But the question is where does the CPU know the stack actually located in the first place ? 
+
+SO -> SS : Stack segment , this provides the segment reference. While SP -> Stack Pointer provides the offset within that segment . Together SS:SP gives the current location  of the stack in real mode.
+
+NOTE: I am wrong , SS:SP doesnt actualy locate the stack , it helps identify the top of the stack (not the actual stack , so if sp changes then the ss:sp value changes too. )
+
+*PUSH*
+Apparently a stack grows toward lower memory addresses. so say currently ESP points to : 0x1000 , and a memory address is pushed then the ESP shifts to 0x0FFE (assuming it shifts by 2 bytes).
+    For a 16-bit PUSH:
+    1. SP decreases by 2 bytes.
+    2. The CPU stores the value at the new SS:SP location.
+
+*POP* 
+Just like Water is incomplete without fire and heaven is incomplete without hell , push is incomplete without pop. POP just does the opposite operation to pop. 
+    1. It reads the 2-byte value at the current SS:SP 
+    2. increases SP by 2 bytes
+
+One important thing , pop doesnt necessarily remove the value from the RAM ,it simply moves the stack pointer , meaning the old value is no longer considerd a part of the active stack .
+
+*BIOS to Bootloader handoff*
+
+- This is going to be fun . Lets start by understanding what BIOS actually does.Think of BIOS as the machines startup manager , it performs hardware initialization , checks , selects a boot device and tries to load its boot sector.
+For a conventional legacy BIOS boot:
+1. BIOS selects a bootable device.
+2. It reads the boot sector, conventionally 512 bytes.
+3. It places that sector into RAM at physical address 0x7C00.
+4. It transfers CPU execution to that loaded code.
+
+BIOS doesn't execute the code directly from the disk. It loads it into RAM, then transfers control to it.
+
+Without BIOS transferring control to Boot loader , the bootloader cant execute its instruciton since the instruction pointer will keep pointing at the BIOS code . When the transfer of control happens the CS:IP starts to fetch instruction from Bootloader (Since , bootloader is loaded at 7C00 )
+
+Now there is an important nuance here, the BIOS doesnt necessarily hand us a perfectly prepared CPU environment.Many register values are not guaranteed to be initialized to values our program expects.
+
+
+for eg , BIOS might say : 
+"I the ultimate BIOS , choose you DS to be at 0x1234" , but our bootloader might say " Yayy  , finally i got the control now , let me ASSUME that DS is at 0x0000". This way your data accesses could end up looking in completely different memory locations.
+So the bootloader must establish the environment it needs . 
