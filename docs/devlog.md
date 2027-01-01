@@ -90,3 +90,70 @@ startup_32 symbol	Global function, address 0x0	Pass
 Function size	4 bytes	Pass
 
 After all teh verification (some of them are not recorded here ) i did some cargo clean && cargo build --locked from the MP00 directory. This checks that a clean rebuild works with the lockfile.
+
+
+dec 27 sunday 
+
+Decided to entierly change the learning plan , because i am overwhelmed by the amount of information that are being thrown at me , heres what i planeed (System i created ) : (prompt btw to chat)
+    1. i want you to actually try to understand what my level of programming is , like what i understand and what i might need to know , how much experience i have
+    2. after assesing me , based on that we treat every microproject as a real project , like for bootloader -if we have to we will divide it into phases , and learn each phase
+    3. for phases - we will first learn concept (based on what i know and what i dont know and what i should know ) , then do experiments (not related to the implementations ) - after i understand the concept i try the implementation then fix any mistakes and do that until that phse is complete
+    4. we do same for all phases until the project is complete
+    5. and we keep doing this for months until we have our own kernel that i actually understand
+
+I dont know if this version of learning is gonnna work or not but , i am gonna try it regardless
+
+dec 28 Monday
+
+Today apparently i am giving a test so that i can assess my actual level of understanding . Lets see what i get .   
+completed two batches of question , got brutally humbeled . 3 batches of questions left , going to answer them tommorow , cause today sleeps wants to win the battle . 
+
+dec 29 Tuesday 
+
+- link_section influences which object-file section an item is placed in.
+- A panic handler defines what happens when a panic occurs in a no_std application.
+- extern "C" specifies C calling convention not ANSI C 
+
+-my current skill map : 
+    Domain	Current level
+    C/C++ programming	Basic practical experience
+    OOP	Good foundational understanding
+    Data structures	Basic understanding
+    Algorithms	Basic understanding
+    Pointers and memory	Familiar, needs depth
+    Rust fundamentals	Beginner, partially understood
+    Ownership and borrowing	Basic understanding
+    Binary and hexadecimal	Comfortable
+    Bitwise operations	Significant gap
+    Endianness	Needs practice
+    CPU architecture	Beginner
+    Assembly	Early beginner
+    ELF and toolchain	Practical exposure, incomplete understanding
+    Debugging	Basic practical experience
+
+dec 30 Wednesday 
+
+Real mode : Its related to some history , how 8086  processor had a different way of accessing memory and when 80286 and 80386 were introduced , those processor needed newer capabilites without breaking the old software .So x86 processors retained an environment compatible with that older model. We call it real-address mode, commonly shortened to real mode.
+
+Wow , such a heart warming story , so whats the moral of the story ? , its that in real mode , cpu doesnt represent memory in one flat address , it uses two values : 
+    - Segment: identifies a starting point for a region of memory.
+    - Offset: identifies a position relative to that starting point.(Its how far you have traveled from the starting point)
+
+    so address = segment:offset
+
+so the CPU had to cacluate the address by doing : 
+    Address  = (segment *16)+offset    
+
+    eg : 0000:7C00
+
+    Address = (0000*16)+7C00 = 
+
+so , now comes the important question , why learn all this ? Because i am unemployed and because a conventional legacy BIOS loads a disk boot sector into RAM at physical address 0x7C00, then transfers execution to it.
+    It commonly starts it using either:
+    - CS:IP = 0000:7C00
+    - CS:IP = 07C0:0000
+
+    And apparently both point to the same physical location.
+
+Heres the basic boot process at high level : 
+Bios initalizes hardware and perform checks -> Bios selects a boot device and loads its bootsector ->after boot sector (512 bytes) is in RAM at 0x7C00 bios transfers control to our bootloader  
