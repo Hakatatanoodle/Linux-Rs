@@ -211,3 +211,48 @@ Now there is an important nuance here, the BIOS doesnt necessarily hand us a per
 for eg , BIOS might say : 
 "I the ultimate BIOS , choose you DS to be at 0x1234" , but our bootloader might say " Yayy  , finally i got the control now , let me ASSUME that DS is at 0x0000". This way your data accesses could end up looking in completely different memory locations.
 So the bootloader must establish the environment it needs . 
+
+**Jan 2 Saturday**
+
+Now lets stop beating around the bush , and get to the point ,  what is the exact contract between bootloader and BIOS.
+
+*What can our bootloader rely on?*
+
+For a conventional legacy BIOS boot:
+Property	What we can rely on
+Boot sector location	Loaded at physical 0x7C00
+CPU mode	16-bit real mode
+Boot drive	BIOS provides its identifier in DL ( Here is DL is related to disk - it tells which disk the BIOS booted from - so basically : the identifier of the drive from which we booted. )
+CS:IP	Can be 0000:7C00 or 07C0:0000
+DS, ES	No guaranteed initial values
+SS, SP	No guaranteed usable stack
+FLAGS	Don't assume particular values
+
+
+*CPU Capability vs Execution Mode*
+
+Now this is kind of tripping me , we know Linux 0.0.1 was a 32-bit processor based , but our BIOS bootloader is executing a 16-bit environment. 
+
+Its just your CPU can do both , yep thats the entier trick . 
+
+A. CPU capability
+The i386 physically supports:
+- 32-bit registers.
+- 32-bit arithmetic.
+- 32-bit instructions.
+- 32-bit addressing capabilities.
+These are features of the processor itself.
+
+
+B. Execution mode
+
+The processor also has different operating modes.
+For our current project, we're interested in real mode.
+Real mode preserves the older 8086-compatible execution environment.
+In real mode, the default operand size and address size are 16 bits.
+
+Note : i386 can still execute 32-bit operations while in real mode.
+So , what does operand size actually mean  ? It means how much data an instruction works with . 
+    - 16-bit operand: works with 2 bytes of data.
+    - 32-bit operand: works with 4 bytes of data.
+    
